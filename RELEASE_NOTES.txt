@@ -1,3 +1,11 @@
+Studio Manager index. Version 0.13.0.
+
+Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.
+
+- The app now keeps a list of every patch with its ID in the library (_Patch Manager › index.json), updated after
+  every scan and every time a synth's slots are read or written. Studio Manager's Songs section reads it to offer
+  patches by ID on a song card. Nothing else changes.
+
 Patch IDs. Version 0.12.0.
 
 Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.

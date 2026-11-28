@@ -264,6 +264,8 @@ class DB:
             [(synth, r["bank"], r["slot"], r["hash"], when, r.get("place"), r.get("name"), how, r.get("info"))
              for r in rows])
         self.con.commit()
+        from . import index
+        index.write(self)                        # Studio Manager's copy of where each sound is (0.13)
 
     def clear_slots(self, synth, keys):
         self.con.executemany("DELETE FROM slot_state WHERE synth=? AND bank=? AND slot=?", [(synth, b, s) for b, s in keys])
@@ -387,6 +389,8 @@ class DB:
         changed += len(todo)
         if changed or (root and os.path.isdir(root) and not os.path.isfile(ids.json_path(root)) and have):
             ids.save(self, root)
+        from . import index
+        index.write(self, root)                  # Studio Manager reads the IDs from here (0.13)
         return changed
 
     def patch_id(self, h) -> str:

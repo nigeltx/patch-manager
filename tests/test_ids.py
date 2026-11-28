@@ -74,3 +74,22 @@ def test_clearing_a_type_sticks(tmp_path):
     db.set_user_type([h], ["Pad"]); layout.save_types(db, str(root))
     db.clear_user_type([h]); layout.save_types(db, str(root))
     assert _ids(db)["Mystery"] == "UN002"
+
+
+def test_index_for_studio_manager(tmp_path):
+    """0.13: _Patch Manager\\index.json lists every patch with its ID, for Studio Manager's song cards."""
+    from patchmgr.library import index
+    root = _library(tmp_path, ["Kick 1", "Fat Bass"])
+    dbp = str(tmp_path / "l.db")
+    db = DB(dbp); db.set_setting("library_root", str(root)); db.con.close()
+    Scanner(dbp, [(str(root), "library")]).run()
+    db = DB(dbp)
+    data = json.load(open(index.path(str(root)), encoding="utf-8"))
+    assert data["format"] == "patch-manager-index" and data["schema"] == 1
+    got = {p["id"]: (p["name"], p["synth"], p["type"]) for p in data["patches"]}
+    assert got == {"KK001": ("Kick 1", "take5", "Kick"), "BS001": ("Fat Bass", "take5", "Bass")}
+    h = data["patches"][0]["hash"]
+    db.set_slots("take5", [{"bank": 15, "slot": 14, "place": "U16-15", "name": "Kick 1", "hash": h}])
+    data = json.load(open(index.path(str(root)), encoding="utf-8"))
+    row = next(p for p in data["patches"] if p["hash"] == h)
+    assert row["slots"] == [{"bank": 15, "slot": 14, "place": "U16-15", "name": "Kick 1"}]

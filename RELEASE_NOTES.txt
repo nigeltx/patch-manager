@@ -1,3 +1,15 @@
+Send DRUMS-2 kits to the Syntakt. Version 0.11.0.
+
+Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.
+
+- Targets › Syntakt menu › Send DRUMS-2 kits (A01–A06)… builds the six genre kit patterns from
+  Syntakt_DRUMS-2_Kits_v1.0.pdf over USB MIDI, one kit at a time:
+  1 Select pattern (a program change on the AUTO CHANNEL picks A01…A06), 2 Send sounds (every track's machine,
+  SYN page, filter, sends and level as control changes), 3 save on the Syntakt and go to the next kit.
+- First, on the Syntakt: SETTINGS › MIDI CONFIG › PORT CONFIG, RECEIVE CC/NRPN and RECEIVE PROG CH on.
+- "Track n only" sends one track — use it for a first check before sending a whole kit.
+- Still set by hand: the shaker and ride samples, the kick and rumble TUNE for a song, and the FX track.
+
 Follows the Windows theme. Version 0.10.4.
 
 Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.

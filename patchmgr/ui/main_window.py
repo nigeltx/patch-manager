@@ -867,6 +867,8 @@ class MainWindow(QMainWindow):
                 a.setEnabled(ok and bool(st))
                 sub.addAction("Sync…", lambda: self.open_user_slots("SyntaktSyncDialog")).setEnabled(ok)
                 sub.addAction("Undo the last write…", lambda: self.open_user_slots("SyntaktUndoDialog")).setEnabled(ok)
+                sub.addSeparator()
+                sub.addAction("Send DRUMS-2 kits (A01–A06)…", self.open_send_kits).setEnabled(ok)
             sub.addSeparator()
             when = time.strftime('%d %b %Y', time.localtime(init["run_at"])) if init else None
             info = sub.addAction(f"Initialized {when}: {init['marked_factory']} factory presets" if init
@@ -882,6 +884,11 @@ class MainWindow(QMainWindow):
         patches = [{"hash": r["hash"], "name": r["name"],
                     "data": self.db.one("SELECT data FROM patch WHERE hash=?", (r["hash"],))} for r in rows]
         self.open_user_slots("SendDialog", patches)
+
+    def open_send_kits(self):
+        """Send kits to Syntakt: the six DRUMS-2 genre kit patterns over MIDI control changes."""
+        from .syntaktkits import SendKitsDialog
+        SendKitsDialog(self, self.session).exec()
 
     def open_send_syntakt(self, rows=None):
         """Send to a bank H slot (spec 7.4) for the selected Syntakt sounds."""

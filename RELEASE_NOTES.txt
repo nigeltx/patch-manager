@@ -1,3 +1,11 @@
+Send DRUMS-2 kits: kit names. Version 0.11.2.
+
+Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.
+
+- The kits are now named A04 Psyprog, A05 Psygoa and A06 Psytrance (were Progressive psy, Goa trance and Full-on
+  psytrance). Values unchanged.
+- The kit data now carries the FX track DRIVE on the Syntakt's 0.0–11.0 scale (shown in the PDF; not sent).
+
 Send DRUMS-2 kits: machines by hand. Version 0.11.1.
 
 Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.

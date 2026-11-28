@@ -1,3 +1,13 @@
+Send DRUMS-2 kits: machines by hand. Version 0.11.1.
+
+Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.
+
+- Send sounds no longer picks the track machines: on the Syntakt the machine-select message chose the wrong
+  machines (and different ones on different tracks for the same value). Set each track's machine by hand — the
+  dialog lists all twelve — then Send sounds sets the SYN page, filter, sends and level.
+- If a kit was sent with 0.11.0: set its machines by hand, then press Send sounds again to put the right values on
+  them, and save.
+
 Send DRUMS-2 kits to the Syntakt. Version 0.11.0.
 
 Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.

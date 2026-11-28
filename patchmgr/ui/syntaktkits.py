@@ -1,5 +1,6 @@
 """Send kits to Syntakt: builds the six DRUMS-2 genre kit patterns (A01–A06) over MIDI, one kit at a time.
-For each kit: 1 select its pattern (program change), 2 send the sounds (control changes), 3 save on the Syntakt."""
+For each kit: 1 select its pattern (program change), 2 set the machines by hand, 3 send the values (control changes),
+4 save on the Syntakt."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
@@ -11,10 +12,13 @@ from ..library import syntaktkits as sk
 BEFORE = ("<b>Once, before the first kit</b> — on the Syntakt, SETTINGS › MIDI CONFIG › PORT CONFIG: "
           "<b>RECEIVE CC/NRPN</b> and <b>RECEIVE PROG CH</b> on, and INPUT FROM including USB. Keep the Syntakt "
           "stopped. The values are the ones in Syntakt_DRUMS-2_Kits_v1.0.pdf.")
+MACHINES = " · ".join(f"{t[0]} {t[2]}" for t in sk.TRACKS)
 STEPS = ("<b>1</b> Select pattern — the Syntakt switches to {slot}.<br>"
-         "&nbsp;&nbsp;&nbsp;For a clean start, now press SETTINGS › PATTERN › CLEAR › KIT DATA on the Syntakt.<br>"
-         "<b>2</b> Send sounds — all 12 tracks: machine, SYN page, filter, sends and level.<br>"
-         "<b>3</b> On the Syntakt: SETTINGS › PATTERN › SAVE TO PROJ, then FUNC + SETTINGS. Then Next kit.<br>"
+         "<b>2</b> On the Syntakt, set each track's machine by hand ([TRK] + [TRIG n], then [FUNC] + [SYN], pick, "
+         "[YES]): " + MACHINES + ".<br>"
+         "<b>3</b> Send sounds — all 12 tracks: SYN page, filter, sends and level (the machines must already be "
+         "right: the values mean different things on different machines).<br>"
+         "<b>4</b> On the Syntakt: SETTINGS › PATTERN › SAVE TO PROJ, then FUNC + SETTINGS. Then Next kit.<br>"
          "Still by hand: the shaker and ride samples (tracks 5 and 6), the kick and rumble TUNE for the song, and the "
          "FX track (delay, reverb, drive — see the PDF).")
 
@@ -48,8 +52,8 @@ class SendKitsDialog(QDialog):
         lay.addLayout(row)
         btns = QHBoxLayout()
         self.b_select = QPushButton("1  Select pattern"); self.b_select.clicked.connect(self.select)
-        self.b_send = QPushButton("2  Send sounds"); self.b_send.clicked.connect(self.send)
-        self.b_next = QPushButton("3  Saved — next kit"); self.b_next.clicked.connect(self.next)
+        self.b_send = QPushButton("3  Send sounds"); self.b_send.clicked.connect(self.send)
+        self.b_next = QPushButton("4  Saved — next kit"); self.b_next.clicked.connect(self.next)
         close = QPushButton("Close"); close.clicked.connect(self.accept)
         for b in (self.b_select, self.b_send, self.b_next):
             btns.addWidget(b)
@@ -95,7 +99,7 @@ class SendKitsDialog(QDialog):
         what = f"track {only}" if only else "all 12 tracks"
         self.session.log(f"KITS sent {n} control changes for {self.kit()['slot']} ({what})")
         self.status.setText(f"Sent {n} settings to {what} of {self.kit()['slot']}. Check them on the Syntakt, then save "
-                            "(step 3).")
+                            "(step 4).")
 
     def next(self):
         r = self.list.currentRow()

@@ -15,8 +15,12 @@ def test_all_six_kits_parse():
         assert all(0 <= v <= 127 and 0 <= cc <= 127 for _, cc, v in msgs)
 
 
+def test_machines_not_sent_by_default():
+    assert not any(cc == 15 for _c, cc, _v in sk.kit_messages(BASE[0]))
+
+
 def test_machines():
-    m = sk.kit_messages(BASE[0])
+    m = sk.kit_messages(BASE[0], set_machine=True)
     machines = {c: v for c, cc, v in m if cc == 15}
     assert machines == {1: 0, 2: 7, 3: 3, 4: 2, 5: 44, 6: 44, 7: 2, 8: 3, 9: 8, 10: 14, 11: 18, 12: 22}
     # machine comes first on every track
@@ -62,10 +66,10 @@ def test_send_and_select():
     d = FakeDev()
     n = sk.send_kit(d, 14, BASE[2], pause=0, after_machine=0)
     assert n == len(sk.kit_messages(BASE[2])) and all(m[0] & 0xF0 == 0xB0 for m in d.sent)
-    assert [0xB0 | 8, 15, 8] in d.sent                       # track 9 (channel index 8) → BD HARD
+    assert not any(m[1] == 15 for m in d.sent)               # machines are set by hand
     d2 = FakeDev()
     sk.send_kit(d2, 14, BASE[2], only=11, pause=0, after_machine=0)
-    assert {m[0] for m in d2.sent} == {0xB0 | 10} and [0xB0 | 10, 15, 18] in d2.sent   # rim, RS HARD
+    assert {m[0] for m in d2.sent} == {0xB0 | 10} and [0xB0 | 10, 22, 70] in d2.sent   # rim, TICK 70
     d3 = FakeDev()
     sk.select_pattern(d3, 14, BASE[5])
     assert d3.sent == [[0xC0 | 13, 5]]

@@ -207,9 +207,11 @@ def parse(text):
     return out
 
 
-def track_messages(track, machine, values):
-    """[(channel, cc, value)] for one track: machine first, then filter type, then the rest."""
-    msgs = [(track, CC_MACHINE, MACHINE[machine])]
+def track_messages(track, machine, values, set_machine=False):
+    """[(channel, cc, value)] for one track: filter type, then the rest. The machine itself is NOT sent by default:
+    on Nigel's Syntakt (OS 1.41, 28 Nov 2026) CC 15 picked the wrong machines, and the same value gave different
+    machines on different tracks — so machines are set by hand and only the values go over MIDI."""
+    msgs = [(track, CC_MACHINE, MACHINE[machine])] if set_machine else []
     table = {**COMMON, **SYN[machine]}
     if "FTYPE" in values:
         msgs.append((track, CC_FTYPE, values["FTYPE"]))
@@ -227,14 +229,14 @@ def track_messages(track, machine, values):
     return msgs
 
 
-def kit_messages(genre):
+def kit_messages(genre, set_machine=False):
     """All messages for one genre kit, track 1 to 12. Track 7 (the crash) starts from track 4's values."""
     texts = derive(genre)
     vals = [parse(t) for t in texts]
     crash = dict(vals[3]); crash.update(vals[6]); vals[6] = crash
     msgs = []
     for (track, _voice, machine, _type, _rows), v in zip(TRACKS, vals):
-        msgs += track_messages(track, machine, v)
+        msgs += track_messages(track, machine, v, set_machine)
     return msgs
 
 

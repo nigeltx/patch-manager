@@ -18,6 +18,9 @@ plain modules, tests for every core behaviour, no clever metaprogramming.
 - `patchmgr/library/syntaktslots.py` + `ui/syntaktslots.py` — Syntakt bank H Send to slot, Sync with "For Syntakt",
   undo (spec 7.4, 7.8); H001–H127 only (A–G factory, H128 audition); the dialogs reuse ui/userslots.SlotsDialog
   (class attrs SYNTH / LABEL / OPS pick the synth and the module that plans and runs the writes)
+- `patchmgr/library/ids.py` — patch IDs (0.12): type code + 3-digit number, e.g. "KK001"; one per sound (hash), numbers per
+  code never reused (db tables pid, pid_last; db.assign_ids runs after type guesses and Set type), a type change gives a new
+  ID; the user's type wins over the guess; kept in _Patch Manager\ids.json (merged, so another PC shows the same IDs)
 - `patchmgr/updater.py` — self-update from GitHub releases (same file in each of Nigel's apps; repo must be public)
 - `patchmgr/ui` — windows; colours follow the Windows light/dark theme — `ui/theme.py` paint() puts dark text on the
   app's light highlight colours (use it, not setBackground); never force a palette; `tests` — `python -m pytest -q` must pass (QT_QPA_PLATFORM=offscreen)

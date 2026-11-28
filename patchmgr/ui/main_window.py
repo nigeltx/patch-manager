@@ -25,7 +25,7 @@ from .session import Session
 from .synths import MODES, READ_SYNTHS, ReadDialog, ReadWorker
 from .type_dialog import TypeDialog
 from .library_dialogs import AlertsDialog, DuplicatesDialog, RebuildDialog, ReorganizeDialog
-from .models import TYPE_LABEL, PatchModel, SortProxy
+from .models import C_ID, TYPE_LABEL, PatchModel, SortProxy
 
 APP = "Patch Manager"
 from patchmgr import __version__
@@ -145,9 +145,10 @@ class MainWindow(QMainWindow):
         self.table.verticalHeader().setVisible(False); self.table.verticalHeader().setDefaultSectionSize(24)
         self.table.setAlternatingRowColors(True); self.table.setWordWrap(False)
         hh = self.table.horizontalHeader()
-        for c, w in enumerate([26, 24, 220, 80, 56, 140, 70, 100, 56, 44]):
+        for c, w in enumerate([26, 24, 220, 80, 56, 140, 70, 100, 56, 44, 58]):
             self.table.setColumnWidth(c, w)
         hh.setSectionResizeMode(2, QHeaderView.Stretch); hh.setStretchLastSection(False)
+        hh.moveSection(C_ID, 2)                      # the patch ID shows just before the name
         self.table.selectionModel().selectionChanged.connect(self._selected)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._table_menu)

@@ -120,7 +120,8 @@ class Details(QScrollArea):
         h = row["hash"]
         self.title.setText(row["name"])
         kind = {"project": " · Syntakt project", "backup": " · whole-synth backup"}.get(row["kind"], "")
-        self.sub.setText(f"{SYNTH_LABEL.get(row['synth'], row['synth'])} · {row['fmt']}{kind}")
+        pid = f"{row['pid']} · " if row.get("pid") else ""
+        self.sub.setText(f"{pid}{SYNTH_LABEL.get(row['synth'], row['synth'])} · {row['fmt']}{kind}")
         m = self.db.meta(h)
         self._show_stars(m["rating"] if m else 0)
         self.notes.setText((m["notes"] if m else "") or "")

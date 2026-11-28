@@ -1,3 +1,17 @@
+Patch IDs. Version 0.12.0.
+
+Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.
+
+- Every sound has an ID: two letters for its type and a number, e.g. KK001 for a kick, BS014 for a bass,
+  PD003 for a pad. It shows in a new ID column (before the name), in the details pane and in the bank grid's tooltips.
+- The type is the one you set (right-click → Set type…), or else the guess from the name, tags and folders.
+- Codes: BS Bass, LD Lead, PD Pad, KY Keys, PL Pluck, AR Arp/Seq, ST Strings, BR Brass, BL Bells, FX FX,
+  KK Kick, SN Snare, CP Clap, HH Hat, CY Cymbal, TM Tom, PC Percussion, UN Unknown.
+- Numbers count up per type across all synths and are never given out twice. The ID stays with the sound through
+  rescans and renames; changing its type gives it a new ID under the new code.
+- Type an ID in the search box (e.g. kk001) to find the patch.
+- The IDs are kept in the library (_Patch Manager › ids.json), so another PC shows the same IDs.
+
 Send DRUMS-2 kits: kit names. Version 0.11.2.
 
 Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.

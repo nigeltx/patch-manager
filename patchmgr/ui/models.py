@@ -7,8 +7,8 @@ from PySide6.QtGui import QColor, QFont
 from ..library import ptypes
 from ..library.formats import SYNTH_LABEL
 
-COLUMNS = ["", "F", "Name", "Type", "Synth", "Pack", "Source", "Tags", "Rating", "Copies"]
-C_TYPE, C_TAGS, C_RATING, C_COPIES = 3, 7, 8, 9
+COLUMNS = ["", "F", "Name", "Type", "Synth", "Pack", "Source", "Tags", "Rating", "Copies", "ID"]
+C_TYPE, C_TAGS, C_RATING, C_COPIES, C_ID = 3, 7, 8, 9, 10
 from .theme import INK, tone  # noqa: E402
 
 GREEN, AMBER, AMBER_TEXT = "#d8f0e4", "#fde7c7", "#7c2d12"
@@ -77,11 +77,15 @@ class PatchModel(QAbstractTableModel):
                 return stars(r["rating"])
             if c == C_COPIES:
                 return str(r["n_origins"]) if r["n_origins"] and r["n_origins"] > 1 else ""
+            if c == C_ID:
+                return r.get("pid") or ""
         if role == Qt.UserRole:                     # sort key
             if c == C_RATING:
                 return r["rating"] or 0
             if c == C_COPIES:
                 return r["n_origins"] or 0
+            if c == C_ID and r.get("pid"):
+                return f"{r['pid'][:2]}{int(r['pid'][2:]):06d}"
             return (self.data(index, Qt.DisplayRole) or "").lower()
         if role == Qt.BackgroundRole:
             if c == 1 and r.get("is_factory"):
@@ -113,6 +117,9 @@ class PatchModel(QAbstractTableModel):
                 return "A factory preset"
             if c == C_TYPE and r["kind"] == "sound":
                 return ptypes.how(r).capitalize() + " · right-click → Set type… to change it"
+            if c == C_ID and r.get("pid"):
+                return ("The patch's own ID: type code + number. It stays with the sound; a new type gives a new ID. "
+                        "Type the ID in the search box to find it.")
             if c == C_TAGS:
                 sugg = [t[:-1] for t in (r["tags"] or "").split() if t.endswith("?")]
                 return ("Suggested (not yet confirmed): " + ", ".join(sugg)) if sugg else None

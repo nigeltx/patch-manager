@@ -27,9 +27,10 @@ SELECT p.id, p.hash, p.synth, p.name, p.fmt, p.kind,
        (SELECT GROUP_CONCAT(ss.place, ', ') FROM slot_state ss WHERE ss.hash=p.hash) AS places,
        """ + FACTORY_SQL + """ AS is_factory,
        p.blank,
-       COALESCE(tu.types, tg.types) AS ptypes, tg.why AS ptype_why, (tu.hash IS NOT NULL) AS ptype_user
+       COALESCE(tu.types, tg.types) AS ptypes, tg.why AS ptype_why, (tu.hash IS NOT NULL) AS ptype_user,
+       CASE WHEN pi.code IS NULL THEN '' ELSE printf('%s%03d', pi.code, pi.num) END AS pid
 FROM patch p LEFT JOIN meta m ON m.hash=p.hash LEFT JOIN type_guess tg ON tg.hash=p.hash
-     LEFT JOIN type_user tu ON tu.hash=p.hash
+     LEFT JOIN type_user tu ON tu.hash=p.hash LEFT JOIN pid pi ON pi.hash=p.hash
 """
 
 TYPE_COL = "COALESCE(tu.types, tg.types, ',Unknown,')"
@@ -134,8 +135,8 @@ def build(text: str, scope: dict | None = None) -> tuple[str, list]:
         else:
             cond = ("(p.name LIKE ? OR COALESCE(m.notes,'') LIKE ? OR EXISTS(SELECT 1 FROM live_origin po JOIN "
                     "source_file sf ON sf.id=po.file_id JOIN source s ON s.id=sf.source_id WHERE po.patch_id=p.id AND "
-                    "(s.pack LIKE ? OR po.name LIKE ?)))")
-            a = [f"%{t}%"] * 4
+                    "(s.pack LIKE ? OR po.name LIKE ?)) OR printf('%s%03d', pi.code, pi.num) LIKE ?)")
+            a = [f"%{t}%"] * 4 + [t]
         where.append(f"NOT {cond}" if neg else cond)
         args += a
     sql = BASE + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY p.synth, pack, p.name COLLATE NOCASE"

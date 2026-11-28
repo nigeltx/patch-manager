@@ -43,6 +43,9 @@ CREATE TABLE IF NOT EXISTS journal (op_id INTEGER PRIMARY KEY, time REAL, synth 
 CREATE TABLE IF NOT EXISTS setting (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS type_guess (hash TEXT PRIMARY KEY, types TEXT, why TEXT, rules INTEGER);
 CREATE TABLE IF NOT EXISTS type_user (hash TEXT PRIMARY KEY, types TEXT);
+-- patch IDs (ids.py): one per sound; pid_last keeps the highest number ever given per type code
+CREATE TABLE IF NOT EXISTS pid (hash TEXT PRIMARY KEY, code TEXT NOT NULL, num INTEGER NOT NULL, UNIQUE(code, num));
+CREATE TABLE IF NOT EXISTS pid_last (code TEXT PRIMARY KEY, last INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS patch_file (path TEXT PRIMARY KEY, synth TEXT NOT NULL, hash TEXT NOT NULL,
     folder TEXT, size INTEGER, mtime REAL, written_at REAL);
 CREATE TABLE IF NOT EXISTS dup_aside (hash TEXT NOT NULL, rel TEXT NOT NULL, idx INTEGER NOT NULL,
@@ -108,7 +111,7 @@ class DB:
 
     # ---------------------------------------------------------------- identity changes (spec 4.3)
     HASH_TABLES = [("meta", "hash"), ("patch_tag", "hash"), ("crate_patch", "hash"), ("preview", "hash"),
-                   ("slot_state", "hash"), ("type_guess", "hash"), ("type_user", "hash"), ("patch_file", "hash"),
+                   ("slot_state", "hash"), ("type_guess", "hash"), ("type_user", "hash"), ("pid", "hash"), ("patch_file", "hash"),
                    ("journal", "before_hash"), ("journal", "after_hash")]
 
     def _migrate_identity(self):
@@ -329,6 +332,7 @@ class DB:
             rows.append((r["hash"], ptypes.pack(types), why, ptypes.RULES_VERSION))
         self.con.executemany("INSERT OR REPLACE INTO type_guess(hash, types, why, rules) VALUES(?,?,?,?)", rows)
         self.con.commit()
+        self.assign_ids()
         return len(rows)
 
     def set_user_type(self, hashes, types):
@@ -336,10 +340,60 @@ class DB:
         self.con.executemany("INSERT OR REPLACE INTO type_user(hash, types) VALUES(?,?)",
                              [(h, ptypes.pack(types)) for h in hashes])
         self.con.commit()
+        self.assign_ids()
 
     def clear_user_type(self, hashes):
         self.con.executemany("DELETE FROM type_user WHERE hash=?", [(h,) for h in hashes])
         self.con.commit()
+        self.assign_ids()
+
+    # ---------------------------------------------------------------- patch IDs (ids.py)
+    def assign_ids(self, root=None) -> int:
+        """Give every sound an ID, and a new one when its type code changed. IDs kept in the library's ids.json
+        (another PC's) are taken first; numbers are never reused. Returns how many IDs were new or changed."""
+        from . import ids, layout, ptypes
+        root = root or self.setting("library_root")
+        if root and os.path.isdir(root) and not getattr(self, "_types_loaded", False):
+            layout.load_types(self, root)          # once: types you set on another PC first, so the codes agree
+            self._types_loaded = True
+        have = {r["hash"]: (r["code"], r["num"]) for r in self.q("SELECT * FROM pid")}
+        last = {r["code"]: r["last"] for r in self.q("SELECT * FROM pid_last")}
+        kept, kept_last = ids.read(root)
+        for c, n in kept_last.items():
+            last[c] = max(last.get(c, 0), n)
+        taken = {v for v in have.values()}
+        todo, changed = [], 0
+        rows = self.q("SELECT p.hash, p.synth, p.name, COALESCE(tu.types, tg.types) AS types FROM patch p "
+                      "LEFT JOIN type_guess tg ON tg.hash=p.hash LEFT JOIN type_user tu ON tu.hash=p.hash "
+                      "WHERE p.kind='sound'")
+        for r in rows:
+            code = ids.code_for(ptypes.unpack(r["types"]))
+            old = have.get(r["hash"])
+            if old and old[0] == code:
+                continue
+            k = kept.get(r["hash"])
+            if k and k[0] == code and k not in taken:                 # the ID another PC gave it
+                self.con.execute("INSERT OR REPLACE INTO pid(hash, code, num) VALUES(?,?,?)", (r["hash"], code, k[1]))
+                taken.add(k); last[code] = max(last.get(code, 0), k[1]); changed += 1
+                continue
+            todo.append((code, r["synth"], (r["name"] or "").lower(), r["hash"]))
+        for c, n in taken:
+            last[c] = max(last.get(c, 0), n)
+        for code, _s, _n, h in sorted(todo):
+            last[code] = last.get(code, 0) + 1
+            self.con.execute("INSERT OR REPLACE INTO pid(hash, code, num) VALUES(?,?,?)", (h, code, last[code]))
+        self.con.executemany("INSERT OR REPLACE INTO pid_last(code, last) VALUES(?,?)", list(last.items()))
+        self.con.commit()
+        changed += len(todo)
+        if changed or (root and os.path.isdir(root) and not os.path.isfile(ids.json_path(root)) and have):
+            ids.save(self, root)
+        return changed
+
+    def patch_id(self, h) -> str:
+        """'KK001', or '' for a patch with no ID (projects, backups)."""
+        from . import ids
+        r = self.q("SELECT code, num FROM pid WHERE hash=?", (h,))
+        return ids.fmt(r[0]["code"], r[0]["num"]) if r else ""
 
     # ---------------------------------------------------------------- sources changed or missing (spec 4.4)
     def source_alerts(self):

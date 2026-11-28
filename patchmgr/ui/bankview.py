@@ -99,7 +99,9 @@ class BankView(QWidget):
             return
         rows, cols, cells = layout_for(synth, self.bank.currentIndex() + 1)
         state = {(r["bank"], r["slot"]): r for r in self.db.q(
-            "SELECT bank, slot, name, hash, read_at FROM slot_state WHERE synth=?", (synth,))}
+            "SELECT s.bank, s.slot, s.name, s.hash, s.read_at, CASE WHEN pi.code IS NULL THEN '' ELSE "
+            "printf('%s%03d', pi.code, pi.num) END AS pid FROM slot_state s LEFT JOIN pid pi ON pi.hash=s.hash "
+            "WHERE s.synth=?", (synth,))}
         try:
             fac = factory.parse_banks(synth, self.db.factory_banks(synth))
         except ValueError:
@@ -121,7 +123,8 @@ class BankView(QWidget):
                 paint(it, bg, "#4b5563" if b in fac else None)
                 if b in fac:
                     tip += " · factory bank"
-                it.setToolTip(f"{where}  {st['name']}\n{tip}")
+                pid = f"{st['pid']}  " if st["pid"] else ""
+                it.setToolTip(f"{where}  {pid}{st['name']}\n{tip}")
             else:
                 it.setToolTip(f"{where}  empty or not read yet")
                 if b in fac:

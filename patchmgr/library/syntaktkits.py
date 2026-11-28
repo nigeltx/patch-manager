@@ -43,7 +43,7 @@ BASE = [  # from Appendix C: kick, click, snare, clap, closed hat, open hat, tom
          oh="TUNE 0 · SHIM 35 · PNCH Off · DEC 50 · RADIO 45 · MOD 50 · MENV 30 · FLTR Highpass FREQ 65",
          zap="FLTR Lowpass FREQ 40, RESO 118, ENV +30 · DEL 60",
          ride="DEC1 70 · FLT1 +15 · REV 30", shaker="DEC1 45 · FLT1 +20 · level 70",
-         fx="Delay TIME 24 (dotted eighth), FDBK 60, X on, LPF 70 · Reverb DEC 100, PRE 30 · FX track DRIVE 5.",
+         fx="Delay TIME 24 (dotted eighth), FDBK 60, X on, LPF 70 · Reverb DEC 100, PRE 30 · FX track DRIVE 0.5.",
          tick=0, rumble=(55, 30, 40, 30), toms=("60", ""), rim="DEL 50", crash_rev=50),
     dict(name="Psybient", slot="A02", pgm=1, bpm="about 85 BPM", swing="58%",
          feel="Soft, sparse and spacious. The drums sit back and the room does the work.",
@@ -54,7 +54,7 @@ BASE = [  # from Appendix C: kick, click, snare, clap, closed hat, open hat, tom
          oh="TUNE −5 · SHIM 30 · PNCH Off · DEC 70 · RADIO 40 · MOD 45 · MENV 35 · FLTR Highpass FREQ 60 · REV 40",
          zap="FLTR Lowpass FREQ 42, RESO 120 · DEL 50",
          ride="DEC1 100 · FLT1 0 · REV 50", shaker="DEC1 60 · FLT1 +10",
-         fx="Delay TIME 32 (quarter), FDBK 55 · Reverb DEC 105, PRE 20 · FX track DRIVE 0.",
+         fx="Delay TIME 32 (quarter), FDBK 55 · Reverb DEC 105, PRE 20 · FX track DRIVE 0.0.",
          tick=0, rumble=(60, 20, 38, 40), toms=("70", " · REV 40"), rim="DEC 18 · REV 40", crash_rev=50),
     dict(name="Psychill", slot="A03", pgm=2, bpm="about 100–105 BPM", swing="55%",
          feel="Downtempo with a groove: a rounder kick, a roomy half-time snare, swung percussion. PC01 Velvet Dusk "
@@ -66,7 +66,7 @@ BASE = [  # from Appendix C: kick, click, snare, clap, closed hat, open hat, tom
          oh="TUNE +5 · SHIM 40 · PNCH Off · DEC 55 · RADIO 50 · MOD 55 · MENV 30 · FLTR Highpass FREQ 65",
          zap="FLTR Lowpass FREQ 44, RESO 110, ENV +20 · DEL 30",
          ride="DEC1 80 · FLT1 +10 · REV 30", shaker="DEC1 50 · FLT1 +20",
-         fx="Delay TIME 24 (dotted eighth), FDBK 40 · Reverb DEC 80, PRE 15 · FX track DRIVE 5.",
+         fx="Delay TIME 24 (dotted eighth), FDBK 40 · Reverb DEC 80, PRE 15 · FX track DRIVE 0.5.",
          tick=5, rumble=(45, 45, 42, 25), toms=("50", ""), rim="REV 20", crash_rev=30),
     dict(name="Progressive psy", slot="A04", pgm=3, bpm="about 136 BPM", swing="50%",
          feel="Smooth, deep and driving. A tight kick that leaves the bass room, rolling hats, long builds.",
@@ -77,7 +77,7 @@ BASE = [  # from Appendix C: kick, click, snare, clap, closed hat, open hat, tom
          oh="TUNE +5 · SHIM 45 · PNCH Off · DEC 40 · RADIO 55 · MOD 60 · MENV 30 · FLTR Highpass FREQ 70",
          zap="FLTR Lowpass FREQ 46, RESO 112, ENV +35, DEC 25",
          ride="DEC1 55 · FLT1 +20 · REV 20", shaker="DEC1 40 · FLT1 +30 · level 70",
-         fx="Delay TIME 24 (dotted eighth), FDBK 35 on the percussion only · Reverb DEC 65, PRE 10 · FX track DRIVE 10.",
+         fx="Delay TIME 24 (dotted eighth), FDBK 35 on the percussion only · Reverb DEC 65, PRE 10 · FX track DRIVE 1.0.",
          tick=10, rumble=(35, 60, 45, 15), toms=("40", ""), rim="dry · OVER 20", crash_rev=30),
     dict(name="Goa trance", slot="A05", pgm=4, bpm="about 142 BPM", swing="50%",
          feel="The 1990s sound: punchy, saturated, bright hats, squelchy acid on top.",
@@ -88,7 +88,7 @@ BASE = [  # from Appendix C: kick, click, snare, clap, closed hat, open hat, tom
          oh="TUNE +10 · SHIM 50 · PNCH Off · DEC 35 · RADIO 60 · MOD 65 · MENV 30 · OVER 15 · FLTR Highpass FREQ 70",
          zap="FLTR Lowpass FREQ 48, RESO 118, ENV +50, DEC 18",
          ride="DEC1 65 · FLT1 +20", shaker="DEC1 35 · FLT1 +30 · level 70",
-         fx="Delay TIME 24, FDBK 30 · Reverb DEC 50, PRE 10 · FX track DRIVE 25 for the saturated edge.",
+         fx="Delay TIME 24, FDBK 30 · Reverb DEC 50, PRE 10 · FX track DRIVE 2.0 for the saturated edge.",
          tick=10, rumble=(30, 75, 48, 10), toms=("35", ""), rim="dry · OVER 20", crash_rev=30),
     dict(name="Full-on psytrance", slot="A06", pgm=5, bpm="about 143 BPM", swing="50%",
          feel="Tight and dry. A short kick that leaves room for the rolling bass between the beats. PS01 Fractal Dawn "
@@ -100,7 +100,7 @@ BASE = [  # from Appendix C: kick, click, snare, clap, closed hat, open hat, tom
          oh="TUNE +8 · SHIM 45 · PNCH Off · DEC 38 · RADIO 55 · MOD 60 · MENV 30 · OVER 10 · FLTR Highpass FREQ 70",
          zap="FLTR Lowpass FREQ 48, RESO 115, ENV +40, DEC 20",
          ride="DEC1 60 · FLT1 +20", shaker="DEC1 40 · FLT1 +30 · level 70",
-         fx="Delay TIME 24, FDBK 30 on the percussion only · Reverb DEC 40, PRE 5 · FX track DRIVE 15.",
+         fx="Delay TIME 24, FDBK 30 on the percussion only · Reverb DEC 40, PRE 5 · FX track DRIVE 1.5.",
          tick=10, rumble=(28, 70, 46, 10), toms=("30", ""), rim="dry · OVER 20", crash_rev=30),
 ]
 

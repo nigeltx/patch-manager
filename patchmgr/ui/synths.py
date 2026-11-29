@@ -287,6 +287,8 @@ class ReadDialog(QDialog):
         r = self.rows[self.table.item(i, 0).data(Qt.UserRole)]
         for c in range(4):
             paint(self.table.item(i, c), (GREEN if self.mode == "get" else AMBER) if r.tick else None)
+        # the tick box is hard to see in dark mode (Nigel, 28 Nov 2026), so the cell says it too
+        self.table.item(i, 0).setText(("keep" if self.mode == "get" else "factory") if r.tick else "—")
 
     def _count(self, blanks=None):
         blanks = sum(1 for r in self.rows if r.status == "blank") if blanks is None else blanks

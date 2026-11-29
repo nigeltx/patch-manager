@@ -1,3 +1,12 @@
+Patch Manager. Version 0.13.1 — Sub 37 names, clearer ticks.
+
+Download the PatchManager-Setup .exe below and run it, or use Help ▾ › Check for updates.
+
+- A Sub 37 sound kept by Get from synth is named by its own preset name again (PT01), not by its file name with the
+  slot in front (16-16 PT01). Sounds kept earlier get their right name at the next scan; their IDs don't change.
+- In Get from synth and Initialize, the tick column also says "keep" (or "factory") or "—", since the tick box is
+  hard to see in dark mode.
+
 Studio Manager index. Version 0.13.0.
 
 Download the PatchManager-Setup .exe below and run it; it updates the installed app in place.

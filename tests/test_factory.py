@@ -61,6 +61,10 @@ def test_sub37_all_presets_splits_into_slots():
     # the same slot as a single CUR PRESET dump has the same identity
     single = read_file(pieces[0], "cur.syx", None)[0]
     assert single.sound_hash == sounds[0].sound_hash
+    # a sound this app kept from a read is named by its own preset name, not "16-16 PT01" (0.13.1)
+    kept = read_file(pieces[0], "16-16 Bass One.syx", None)[0]
+    assert kept.name == s37_name(pieces[0]) and kept.name
+    assert read_file(pieces[0], "Vendor Pack Name.syx", None)[0].name == "Vendor Pack Name"
 
 
 def test_sub37_waits_for_all_presets():
@@ -389,3 +393,16 @@ def test_get_never_keeps_a_copy_of_a_factory_slot(tmp_path):
     db.set_slots("take5", [{"bank": r.bank, "slot": r.slot, "hash": r.hash} for r in reads])
     new = factory.new_sounds(db, "take5", reads, {17})
     assert len(new) == 15 and copy.hash not in {r.hash for r in new}
+
+
+def test_sub37_names_fixed_on_scan(tmp_path):
+    """Sounds kept before 0.13.1 were named "16-16 Bass One"; the next scan gives them their own name."""
+    from patchmgr.library.db import DB
+    from patchmgr.library.scanner import Scanner
+    piece = s37_split_all(s37_all(NAMES))[0]
+    db = DB(str(tmp_path / "lib.db"))
+    db.con.execute("INSERT INTO patch(synth, name, hash, data, fmt, kind, first_seen, blank) VALUES(?,?,?,?,?,?,?,0)",
+                   ("sub37", "16-16 " + s37_name(piece), "h1", piece, "stored preset", "sound", 0))
+    db.con.commit()
+    Scanner(db.path, []).run()
+    assert db.q("SELECT name FROM patch WHERE hash='h1'")[0]["name"] == s37_name(piece)

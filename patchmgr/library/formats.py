@@ -172,6 +172,10 @@ def s37_split_all(data: bytes) -> list[bytes]:
 NUM_PREFIX = re.compile(r"^\s*(\d{1,4})\s*[-_. ]\s*")
 
 
+# the slot this app puts in front of a kept sound's file name (factory.sound_file_name), e.g. "16-16 " or "U16-15 "
+SLOT_PREFIX = re.compile(r"^[A-Z]?\d{1,3}-\d{1,2} ")
+
+
 def name_from_file(path: str) -> str:
     base = os.path.splitext(os.path.basename(path))[0]
     return base.strip()
@@ -200,9 +204,11 @@ def read_sub37(data: bytes, path: str) -> list[Patch]:
         if m[3] == S37_PRESET:
             n = (m[5] << 7) | m[6]
             slot = n
-        name = stem if len(msgs) == 1 else f"{stem} #{i + 1}"
-        fmt = "preset" if m[3] == S37_BUFFER else "stored preset"
         own = s37_name(m)
+        name = stem if len(msgs) == 1 else f"{stem} #{i + 1}"
+        if len(msgs) == 1 and own and SLOT_PREFIX.match(stem):
+            name = own                       # a sound this app kept from a read ("16-16 PT01.syx"): its own name
+        fmt = "preset" if m[3] == S37_BUFFER else "stored preset"
         out.append(Patch("sub37", name, m, sha(b"sub37" + s37_sound(m)), fmt, i,
                          bank=(slot // 16 + 1) if slot is not None else None,
                          slot=(slot % 16 + 1) if slot is not None else None,

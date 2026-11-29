@@ -167,6 +167,7 @@ class Scanner:
 
     def run(self):
         con = self.db.con
+        self._fix_sub37_names()
         lib_root = next((r for r, k in self.roots if k == "library"), None)
         if lib_root:
             try:
@@ -317,6 +318,20 @@ class Scanner:
             self._origins(fid, patches)
 
     # ---------------------------------------------------------------- helpers
+    def _fix_sub37_names(self):
+        """0.13.1: Sub 37 sounds kept from a read before 0.13.1 were named after their file ("16-16 PT01"); give them
+        their own preset name. The sound (and so its ID) is the same."""
+        from .formats import SLOT_PREFIX, S37_ID, S37_LEN, s37_name
+        con = self.db.con
+        for r in con.execute("SELECT id, name, data FROM patch WHERE synth='sub37'").fetchall():
+            data = r["data"] or b""
+            if not SLOT_PREFIX.match(r["name"] or "") or len(data) != S37_LEN or not data.startswith(S37_ID):
+                continue
+            own = s37_name(data)
+            if own:
+                con.execute("UPDATE patch SET name=? WHERE id=?", (own, r["id"]))
+        con.commit()
+
     def _origins(self, fid, patches):
         con = self.db.con
         con.execute("DELETE FROM patch_origin WHERE file_id=?", (fid,))

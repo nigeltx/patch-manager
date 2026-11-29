@@ -34,6 +34,12 @@ def main():
 
     win = MainWindow(DB())
     win.show()
+    moved = os.path.join(os.path.dirname(os.path.dirname(default_path())), "StudioManager", "patches.db")
+    if os.path.exists(moved):                      # 0.13.2: Studio Manager 0.4 has its own copy of this library
+        QMessageBox.information(win, APP, "Patches has moved into Studio Manager (its PATCHES section).\n\n"
+                                "This Patch Manager still works, as a fallback, on the same Drive library — but "
+                                "ratings, crates and types you set here aren't seen in Studio Manager, or the other "
+                                "way round.")
     win.updates.start()                            # checks GitHub for a new version, as set in Help ▾ › Update settings
     return app.exec()
 

@@ -1,3 +1,10 @@
+Patch Manager. Version 0.13.2 — Patches has moved into Studio Manager.
+
+Download the PatchManager-Setup .exe below and run it, or use Help ▾ › Check for updates.
+
+- On start, says that Patches is now part of Studio Manager (0.4) once Studio Manager has copied the library. The
+  Patch Manager keeps working as a fallback; this is its last planned release.
+
 Patch Manager. Version 0.13.1 — Sub 37 names, clearer ticks.
 
 Download the PatchManager-Setup .exe below and run it, or use Help ▾ › Check for updates.
